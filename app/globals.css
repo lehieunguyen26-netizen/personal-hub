@@ -83,3 +83,16 @@ body {
 .ancient-page-enter {
   animation: inkFadeIn 280ms ease-out;
 }
+/* Chuyển động sơn thủy */
+.ancient-landscape{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,rgba(245,240,230,.72),rgba(232,217,184,.22) 55%,rgba(245,240,230,.35))}
+.landscape-sun{position:absolute;width:clamp(90px,12vw,170px);aspect-ratio:1;border-radius:50%;top:8%;right:17%;background:radial-gradient(circle,rgba(232,196,133,.48),rgba(232,196,133,.08) 68%,transparent 72%);animation:sunBreath 12s ease-in-out infinite}
+.landscape-ridges{position:absolute;inset:12% 0 0;width:100%;height:88%}
+.landscape-mist{position:absolute;left:-20%;width:140%;height:90px;border-radius:50%;filter:blur(28px);background:rgba(255,255,255,.38)}
+.landscape-mist-one{top:42%;animation:mistTravel 34s ease-in-out infinite alternate}.landscape-mist-two{top:62%;opacity:.65;animation:mistTravel 46s ease-in-out infinite alternate-reverse}
+.landscape-birds{position:absolute;color:rgba(91,111,101,.55);letter-spacing:8px;font-size:22px;white-space:nowrap}
+.birds-a{top:22%;left:-15%;animation:birdsCross 38s linear infinite}.birds-b{top:31%;left:-10%;font-size:16px;animation:birdsCross 52s linear infinite reverse}
+.landscape-foreground{position:absolute;bottom:-45px;left:-5%;width:110%;height:120px;border-radius:50% 50% 0 0;background:linear-gradient(180deg,rgba(130,154,145,.07),rgba(130,154,145,.14));filter:blur(14px)}
+@keyframes mistTravel{from{transform:translateX(-4%) translateY(0)}to{transform:translateX(4%) translateY(-12px)}}
+@keyframes birdsCross{from{transform:translateX(0) translateY(0)}50%{transform:translateX(65vw) translateY(-13px)}to{transform:translateX(130vw) translateY(4px)}}
+@keyframes sunBreath{0%,100%{transform:scale(.96);opacity:.75}50%{transform:scale(1.06);opacity:1}}
+@media(prefers-reduced-motion:reduce){.landscape-mist,.landscape-birds,.landscape-sun,.mist-drift-slow,.bird-flock-1,.bird-flock-2{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}

@@ -82,6 +82,7 @@ interface NoteEntry {
   title: string;
   content: string;
   is_pinned: boolean;
+  images?: string[];
 }
 
 interface FinanceTx {
@@ -238,7 +239,7 @@ export default function PersonalHubPage() {
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
   const [topicTitleInput, setTopicTitleInput] = useState('');
   const [topicDescInput, setTopicDescInput] = useState('');
-  const [noteForm, setNoteForm] = useState({ title: '', content: '' });
+  const [noteForm, setNoteForm] = useState({ title: '', content: '', images: [] as string[] });
   const [copiedNoteId, setCopiedNoteId] = useState<string | null>(null);
 
   // 5. Finance (12 tháng + Lịch 31 ngày + Chi phí cố định)
@@ -282,6 +283,10 @@ export default function PersonalHubPage() {
       priority: 'medium',
     },
   ]);
+  const [calendarMonth, setCalendarMonth] = useState(new Date().getMonth());
+  const [calendarYear, setCalendarYear] = useState(new Date().getFullYear());
+  const [calendarSelectedDate, setCalendarSelectedDate] = useState(todayStr);
+
   const [taskForm, setTaskForm] = useState({
     title: '',
     description: '',
@@ -512,6 +517,32 @@ export default function PersonalHubPage() {
     setTopicDescInput('');
   };
 
+  const handleNoteImages = (files: FileList | null) => {
+    if (!files?.length) return;
+    const selected = Array.from(files).slice(0, 5 - noteForm.images.length);
+    selected.forEach((file) => {
+      if (!file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 1400;
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL('image/jpeg', 0.78);
+          setNoteForm((prev) => ({ ...prev, images: [...prev.images, compressed].slice(0, 5) }));
+        };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
   const addNoteInTopic = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedTopicId || !noteForm.title.trim()) return;
@@ -522,10 +553,11 @@ export default function PersonalHubPage() {
         title: noteForm.title.trim(),
         content: noteForm.content.trim(),
         is_pinned: false,
+        images: noteForm.images,
       },
       ...prev,
     ]);
-    setNoteForm({ title: '', content: '' });
+    setNoteForm({ title: '', content: '', images: [] });
   };
 
   const addTransactionForSelectedDay = (e: React.FormEvent) => {
@@ -567,17 +599,22 @@ export default function PersonalHubPage() {
   const addTask = (e: React.FormEvent) => {
     e.preventDefault();
     if (!taskForm.title.trim()) return;
+    const dueDate = taskForm.due_date || todayStr;
     setTasks((prev) => [
       {
         id: `tk-${Date.now()}`,
         title: taskForm.title.trim(),
         description: taskForm.description.trim(),
-        due_date: taskForm.due_date || todayStr,
+        due_date: dueDate,
         status: 'todo',
         priority: taskForm.priority,
       },
       ...prev,
     ]);
+    setCalendarSelectedDate(dueDate);
+    const due = new Date(`${dueDate}T12:00:00`);
+    setCalendarMonth(due.getMonth());
+    setCalendarYear(due.getFullYear());
     setTaskForm({ title: '', description: '', due_date: todayStr, priority: 'medium' });
   };
 
@@ -585,6 +622,16 @@ export default function PersonalHubPage() {
     () => (mealFilter === 'all' ? foods : foods.filter((f) => f.meal_period === mealFilter)),
     [foods, mealFilter]
   );
+
+  const calendarFirstDay = new Date(calendarYear, calendarMonth, 1).getDay();
+  const calendarDays = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+  const calendarCells = [...Array(calendarFirstDay).fill(null), ...Array.from({ length: calendarDays }, (_, i) => i + 1)];
+  const calendarDateKey = (day: number) => `${calendarYear}-${pad2(calendarMonth + 1)}-${pad2(day)}`;
+  const selectedDateTasks = tasks.filter((task) => task.due_date === calendarSelectedDate);
+  const moveCalendarMonth = (delta: number) => {
+    const next = new Date(calendarYear, calendarMonth + delta, 1);
+    setCalendarMonth(next.getMonth()); setCalendarYear(next.getFullYear());
+  };
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row text-[#78634B]">
@@ -1179,6 +1226,25 @@ export default function PersonalHubPage() {
                     onChange={(e) => setNoteForm({ ...noteForm, content: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl bg-[#F5F0E6] border border-[#C6A66B]/60 text-sm text-[#78634B]"
                   />
+                  <div className="rounded-xl border border-dashed border-[#C6A66B]/70 bg-[#E8D9B8]/25 p-3 space-y-3">
+                    <label className="inline-flex items-center gap-2 cursor-pointer text-sm font-semibold text-[#78634B]">
+                      <Plus className="w-4 h-4" /> Đính kèm hình ảnh (tối đa 5 ảnh)
+                      <input type="file" accept="image/*" multiple className="hidden"
+                        onChange={(e) => { handleNoteImages(e.target.files); e.currentTarget.value = ''; }} />
+                    </label>
+                    {noteForm.images.length > 0 && (
+                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                        {noteForm.images.map((src, index) => (
+                          <div key={index} className="relative">
+                            <img src={src} alt={`Ảnh đính kèm ${index + 1}`} className="w-full h-24 object-cover rounded-lg border border-[#C6A66B]/50" />
+                            <button type="button" onClick={() => setNoteForm((prev) => ({ ...prev, images: prev.images.filter((_, i) => i !== index) }))}
+                              className="absolute top-1 right-1 rounded-full bg-[#78634B] text-white p-1" aria-label="Xóa ảnh"><X className="w-3 h-3" /></button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <p className="text-[11px] text-[#78634B]/65">Ảnh được tự động thu nhỏ để tiết kiệm dung lượng lưu trên trình duyệt.</p>
+                  </div>
                   <button
                     type="submit"
                     className="px-4 py-2 rounded-xl bg-[#829A91] text-[#F5F0E6] text-sm font-semibold inline-flex items-center gap-1.5"
@@ -1226,6 +1292,15 @@ export default function PersonalHubPage() {
                       <pre className="p-3 rounded-xl bg-[#F5F0E6] border border-[#C6A66B]/40 text-xs sm:text-sm text-[#78634B] whitespace-pre-wrap font-ancient-sans">
                         {note.content}
                       </pre>
+                      {note.images && note.images.length > 0 && (
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          {note.images.map((src, index) => (
+                            <a key={index} href={src} target="_blank" rel="noreferrer" className="block">
+                              <img src={src} alt={`Ảnh ghi chú ${index + 1}`} className="w-full h-32 object-cover rounded-xl border border-[#C6A66B]/50 hover:opacity-90 transition" />
+                            </a>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -1495,6 +1570,36 @@ export default function PersonalHubPage() {
               </p>
             </div>
 
+            <section className="ancient-card p-4 sm:p-5 space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <div><h3 className="font-ancient-serif text-xl font-bold text-[#78634B]">Lịch tháng</h3><p className="text-xs text-[#78634B]/70">Chọn một ngày để xem các công việc đã lên lịch</p></div>
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => moveCalendarMonth(-1)} className="p-2 rounded-lg border border-[#C6A66B]/50 hover:bg-[#E8D9B8]" aria-label="Tháng trước">‹</button>
+                  <span className="min-w-28 text-center text-sm font-bold text-[#78634B]">{`Tháng ${calendarMonth + 1}/${calendarYear}`}</span>
+                  <button type="button" onClick={() => moveCalendarMonth(1)} className="p-2 rounded-lg border border-[#C6A66B]/50 hover:bg-[#E8D9B8]" aria-label="Tháng sau">›</button>
+                </div>
+              </div>
+              <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-[#829A91]">{['CN','T2','T3','T4','T5','T6','T7'].map((d) => <div key={d} className="py-2">{d}</div>)}</div>
+              <div className="grid grid-cols-7 gap-1.5">
+                {calendarCells.map((day, index) => {
+                  if (!day) return <div key={`blank-${index}`} className="min-h-16 sm:min-h-24" />;
+                  const dateKey = calendarDateKey(day);
+                  const dayTasks = tasks.filter((task) => task.due_date === dateKey);
+                  const selected = calendarSelectedDate === dateKey;
+                  return <button key={dateKey} type="button" onClick={() => setCalendarSelectedDate(dateKey)}
+                    className={`min-h-16 sm:min-h-24 p-1.5 sm:p-2 rounded-xl border text-left flex flex-col gap-1 transition ${selected ? 'bg-[#829A91]/20 border-[#829A91] ring-1 ring-[#829A91]' : 'bg-[#F5F0E6]/75 border-[#C6A66B]/35 hover:bg-[#E8D9B8]/55'}`}>
+                    <span className={`text-xs font-bold ${dateKey === todayStr ? 'text-[#829A91] underline' : 'text-[#78634B]'}`}>{day}</span>
+                    <span className="hidden sm:block space-y-1 w-full">
+                      {dayTasks.slice(0,2).map((task) => <span key={task.id} className={`block truncate rounded px-1 py-0.5 text-[10px] ${task.status === 'done' ? 'bg-[#829A91]/15 line-through' : 'bg-[#E8D9B8]'} text-[#78634B]`}>{task.title}</span>)}
+                      {dayTasks.length > 2 && <span className="block text-[10px] text-[#829A91]">+{dayTasks.length-2} việc</span>}
+                    </span>
+                    {dayTasks.length > 0 && <span className="sm:hidden w-1.5 h-1.5 rounded-full bg-[#829A91]" />}
+                  </button>;
+                })}
+              </div>
+              <p className="text-[11px] text-[#78634B]/70">Ngày hôm nay được gạch chân · Chấm xanh: có công việc</p>
+            </section>
+
             <form
               onSubmit={addTask}
               className="ancient-card p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-4 gap-3"
@@ -1534,7 +1639,12 @@ export default function PersonalHubPage() {
             </form>
 
             <div className="ancient-card divide-y divide-[#C6A66B]/30">
-              {tasks.map((tk) => (
+              <div className="p-4 flex items-center justify-between gap-3">
+                <h3 className="font-ancient-serif text-lg font-bold text-[#78634B]">Công việc ngày {calendarSelectedDate.split('-').reverse().join('/')}</h3>
+                <button type="button" onClick={() => setCalendarSelectedDate(todayStr)} className="text-xs text-[#829A91] font-semibold">Về hôm nay</button>
+              </div>
+              {selectedDateTasks.length === 0 && <p className="px-4 pb-4 text-sm text-[#78634B]/65">Chưa có công việc trong ngày này.</p>}
+              {selectedDateTasks.map((tk) => (
                 <div key={tk.id} className="p-4 flex items-center justify-between gap-3">
                   <label className="flex items-center gap-3 cursor-pointer">
                     <input
