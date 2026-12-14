@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+<<<<<<< HEAD
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -21,4 +22,7 @@ const nextConfig: NextConfig = {
   },
 };
 
+=======
+const nextConfig: NextConfig = { reactStrictMode: true };
+>>>>>>> 4dc71bf1bdf05ba08d7ff8a01e70af7ee0a30daf
 export default nextConfig;
