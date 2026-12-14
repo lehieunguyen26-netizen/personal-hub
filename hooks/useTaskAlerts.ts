@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/components/providers/AuthProvider';
+import { useProfile } from '@/components/providers/ProfileProvider';
 import type { Task } from '@/lib/types';
 import { toDateStr } from '@/lib/utils';
 
@@ -11,12 +11,12 @@ import { toDateStr } from '@/lib/utils';
  * Lưu ý: thông báo chỉ hoạt động khi trang PERSONAL HUB đang mở trong trình duyệt.
  */
 export function useTaskAlerts() {
-  const { user, settings } = useAuth();
+  const { settings } = useProfile();
   const [counts, setCounts] = useState({ overdue: 0, today: 0 });
   const remindersOn = settings.notifications?.taskReminders === true;
 
   useEffect(() => {
-    if (!supabase || !user) return;
+    if (!supabase) return;
     let stop = false;
 
     const check = async () => {
@@ -67,7 +67,7 @@ export function useTaskAlerts() {
       clearInterval(timer);
       window.removeEventListener('ph:tasks-changed', onChange);
     };
-  }, [user, remindersOn]);
+  }, [remindersOn]);
 
   return counts;
 }

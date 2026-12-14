@@ -3,7 +3,7 @@
 import React, { useMemo } from 'react';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, CalendarCheck, CheckCircle2, Dumbbell, Lightbulb, Quote, Utensils, Wallet } from 'lucide-react';
-import { useAuth } from '@/components/providers/AuthProvider';
+import { useProfile } from '@/components/providers/ProfileProvider';
 import { useUi } from '@/components/providers/UiProvider';
 import { useTable } from '@/hooks/useTable';
 import { useCount } from '@/hooks/useCount';
@@ -19,7 +19,7 @@ import { DEFAULT_GOALS, type FinanceTx, type FixedCost, type HealthLog, type Tas
 import { notifyTasksChanged } from '@/hooks/useTaskAlerts';
 
 export default function OverviewPage() {
-  const { profile, user, settings } = useAuth();
+  const { profile, settings } = useProfile();
   const { toast } = useUi();
   const today = todayStr();
   const now = new Date();
@@ -36,7 +36,7 @@ export default function OverviewPage() {
   const notes = useCount('notes');
   const topics = useCount('note_topics');
 
-  const name = profile?.display_name || user?.email?.split('@')[0] || 'bạn';
+  const name = profile?.display_name || 'bạn';
   const goals = { ...DEFAULT_GOALS, ...settings.goals };
   const quote = quoteOfTheDay();
 

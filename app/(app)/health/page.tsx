@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { Flame, HeartPulse, Pencil, Plus, Target, Trash2 } from 'lucide-react';
 import { useTable } from '@/hooks/useTable';
 import { useAction } from '@/hooks/useAction';
-import { useAuth } from '@/components/providers/AuthProvider';
+import { useProfile } from '@/components/providers/ProfileProvider';
 import { useUi } from '@/components/providers/UiProvider';
 import { Modal } from '@/components/ui/Modal';
 import { BarChart, LineChart } from '@/components/charts/Charts';
@@ -32,7 +32,7 @@ const EMPTY = { log_date: todayStr(), pushups: '', steps: '', sleep_hours: '', w
 export default function HealthPage() {
   const from = addDays(todayStr(), -365);
   const { rows, loading, error, reload, add, update, remove } = useTable<HealthLog>('health_logs', { order: { column: 'log_date' }, filter: (q) => q.gte('log_date', from), key: from });
-  const { settings, updateSettings } = useAuth();
+  const { settings, updateSettings } = useProfile();
   const { confirm, toast } = useUi();
   const { busy, run } = useAction();
   const goals = { ...DEFAULT_GOALS, ...settings.goals };

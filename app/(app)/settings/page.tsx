@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { Bell, Camera, Download, LogOut, ShieldCheck } from 'lucide-react';
-import { useAuth } from '@/components/providers/AuthProvider';
+import { Bell, Camera, Download } from 'lucide-react';
+import { useProfile } from '@/components/providers/ProfileProvider'
+import { OWNER_ID } from '@/lib/owner';
 import { useUi } from '@/components/providers/UiProvider';
 import { useAction } from '@/hooks/useAction';
 import { supabase } from '@/lib/supabase';
@@ -13,13 +14,11 @@ import { downloadFile, friendlyError, todayStr } from '@/lib/utils';
 const TABLES = ['profiles', 'food_places', 'ideas', 'note_topics', 'notes', 'health_logs', 'finance_categories', 'finance_transactions', 'fixed_costs', 'tasks'];
 
 export default function SettingsPage() {
-  const { user, profile, settings, updateProfile, updateSettings, updatePassword, signOut } = useAuth();
-  const { toast, confirm } = useUi();
+  const { profile, settings, updateProfile, updateSettings } = useProfile();
+  const { toast } = useUi();
   const { busy, run } = useAction();
   const fileRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(profile?.display_name || '');
-  const [pw, setPw] = useState('');
-  const [pw2, setPw2] = useState('');
   const [exporting, setExporting] = useState(false);
   const ap = settings.appearance || {};
   const notifOn = settings.notifications?.taskReminders === true;
@@ -33,25 +32,18 @@ export default function SettingsPage() {
   const upload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     e.target.value = '';
-    if (!f || !supabase || !user) return;
+    if (!f || !supabase) return;
     if (!/^image\/(png|jpe?g|webp|gif)$/.test(f.type)) return toast('Chỉ nhận ảnh PNG, JPG, WEBP hoặc GIF.', 'error');
     if (f.size > 2 * 1024 * 1024) return toast('Ảnh tối đa 2 MB.', 'error');
     await run(async () => {
       const ext = f.type.split('/')[1].replace('jpeg', 'jpg');
-      const path = `${user.id}/avatar-${Date.now()}.${ext}`;
+      const path = `${OWNER_ID}/avatar-${Date.now()}.${ext}`;
       const { error } = await supabase!.storage.from('avatars').upload(path, f, { upsert: true, contentType: f.type });
-      if (error) throw new Error(/bucket/i.test(error.message) ? 'Chưa có kho ảnh “avatars”. Hãy chạy file supabase-migration-v1.sql.' : friendlyError(error));
+      if (error) throw new Error(/bucket/i.test(error.message) ? 'Chưa có kho ảnh “avatars”. Hãy chạy file supabase-migration-v2.sql.' : friendlyError(error));
       const { data } = supabase!.storage.from('avatars').getPublicUrl(path);
       const err = await updateProfile({ avatar_url: data.publicUrl });
       if (err) throw new Error(err);
     }, 'Đã đổi ảnh đại diện.');
-  };
-
-  const changePw = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (pw.length < 6) return toast('Mật khẩu cần tối thiểu 6 ký tự.', 'error');
-    if (pw !== pw2) return toast('Hai mật khẩu chưa trùng khớp.', 'error');
-    run(async () => { const err = await updatePassword(pw); if (err) throw new Error(err); setPw(''); setPw2(''); }, 'Đã đổi mật khẩu.');
   };
 
   const setNotif = async (on: boolean) => {
@@ -84,19 +76,15 @@ export default function SettingsPage() {
     }
   };
 
-  const logoutAll = async () => {
-    if (await confirm({ title: 'Đăng xuất mọi thiết bị?', message: 'Bạn sẽ phải đăng nhập lại trên tất cả thiết bị.', confirmText: 'Đăng xuất' })) signOut(true);
-  };
-
   return (
     <div className="space-y-5">
-      <PageHeader title="Cài đặt" subtitle="Tài khoản, giao diện, thông báo và dữ liệu" />
+      <PageHeader title="Cài đặt" subtitle="Hồ sơ, giao diện, thông báo và dữ liệu" />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="space-y-4 p-5">
-          <h3 className="heading-serif text-lg">Thông tin tài khoản</h3>
+          <h3 className="heading-serif text-lg">Hồ sơ</h3>
           <div className="flex items-center gap-4">
-            <Avatar name={profile?.display_name || user?.email} url={profile?.avatar_url} size={72} />
+            <Avatar name={profile?.display_name} url={profile?.avatar_url} size={72} />
             <div>
               <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={upload} />
               <button className="btn-soft btn-sm" disabled={busy} onClick={() => fileRef.current?.click()}><Camera className="h-3.5 w-3.5" /> Đổi ảnh đại diện</button>
@@ -104,7 +92,6 @@ export default function SettingsPage() {
             </div>
           </div>
           <form onSubmit={saveName} className="space-y-3">
-            <Field label="Email"><input className="field" value={user?.email || ''} disabled /></Field>
             <Field label="Tên hiển thị"><input className="field" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} /></Field>
             <button className="btn-primary" disabled={busy}>{busy && <Spinner />} Lưu thông tin</button>
           </form>
@@ -128,19 +115,6 @@ export default function SettingsPage() {
             {perm === 'denied' && ' Quyền thông báo đang bị chặn trong trình duyệt — hãy cho phép lại ở cài đặt trang.'}
             {perm === 'unsupported' && ' Trình duyệt này không hỗ trợ thông báo.'}
           </p>
-        </Card>
-
-        <Card className="space-y-3 p-5">
-          <h3 className="flex items-center gap-2 heading-serif text-lg"><ShieldCheck className="h-4 w-4" /> Bảo mật</h3>
-          <form onSubmit={changePw} className="space-y-3">
-            <Field label="Mật khẩu mới"><input type="password" autoComplete="new-password" className="field" value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
-            <Field label="Nhập lại mật khẩu"><input type="password" autoComplete="new-password" className="field" value={pw2} onChange={(e) => setPw2(e.target.value)} /></Field>
-            <button className="btn-primary" disabled={busy || !pw}>Đổi mật khẩu</button>
-          </form>
-          <div className="flex flex-wrap gap-2 border-t border-gold/30 pt-3">
-            <button className="btn-soft" onClick={() => signOut()}><LogOut className="h-4 w-4" /> Đăng xuất</button>
-            <button className="btn-soft" onClick={logoutAll}>Đăng xuất mọi thiết bị</button>
-          </div>
         </Card>
       </div>
 

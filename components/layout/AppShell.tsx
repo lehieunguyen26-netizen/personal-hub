@@ -3,9 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LogOut, Menu, Plus, Search, X } from 'lucide-react';
+import { Menu, Plus, Search, X } from 'lucide-react';
 import { NAV_ITEMS } from '@/lib/nav';
-import { useAuth } from '@/components/providers/AuthProvider';
+import { useProfile } from '@/components/providers/ProfileProvider';
 import { CommandPalette } from './CommandPalette';
 import { QuickAdd } from './QuickAdd';
 import { useTaskAlerts } from '@/hooks/useTaskAlerts';
@@ -25,7 +25,7 @@ export function Avatar({ name, url, size = 36 }: { name?: string | null; url?: s
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { profile, user, signOut } = useAuth();
+  const { profile } = useProfile();
   const [menu, setMenu] = useState(false);
   const [palette, setPalette] = useState(false);
   const [quick, setQuick] = useState(false);
@@ -44,7 +44,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
-  const name = profile?.display_name || user?.email?.split('@')[0] || 'Bạn';
+  const name = profile?.display_name || 'Bạn';
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
   const badge = alerts.overdue + alerts.today;
 
@@ -92,11 +92,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Avatar name={name} url={profile?.avatar_url} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-wood">{name}</p>
-            <p className="truncate text-[11px] text-wood/65">{user?.email}</p>
           </div>
-          <button className="icon-btn" onClick={() => signOut()} aria-label="Đăng xuất" title="Đăng xuất">
-            <LogOut className="h-4 w-4" />
-          </button>
         </div>
       </div>
     </div>

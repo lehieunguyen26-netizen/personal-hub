@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { Field, Segmented, Spinner } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/components/providers/AuthProvider';
+import { OWNER_ID } from '@/lib/owner';
 import { useUi } from '@/components/providers/UiProvider';
 import { friendlyError, partsToIso, todayStr } from '@/lib/utils';
 import type { FinanceCategory, HealthLog, TxKind } from '@/lib/types';
@@ -13,7 +13,6 @@ import { notifyTasksChanged } from '@/hooks/useTaskAlerts';
 type Tab = 'idea' | 'tx' | 'task' | 'pushup';
 
 export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { user } = useAuth();
   const { toast } = useUi();
   const [tab, setTab] = useState<Tab>('idea');
   const [busy, setBusy] = useState(false);
@@ -31,28 +30,28 @@ export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void
   }, [open]);
 
   useEffect(() => {
-    if (!open || tab !== 'tx' || !supabase || !user) return;
+    if (!open || tab !== 'tx' || !supabase) return;
     supabase.from('finance_categories').select('*').order('name').then(({ data }) => setCats((data || []) as FinanceCategory[]));
-  }, [open, tab, user]);
+  }, [open, tab]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!supabase || !user) return;
+    if (!supabase) return;
     setBusy(true);
     try {
       let err: unknown = null;
       if (tab === 'idea') {
         if (!text.trim()) throw new Error('Hãy nhập tiêu đề ý tưởng.');
-        ({ error: err } = await supabase.from('ideas').insert({ user_id: user.id, title: text.trim() }));
+        ({ error: err } = await supabase.from('ideas').insert({ user_id: OWNER_ID, title: text.trim() }));
       } else if (tab === 'task') {
         if (!text.trim()) throw new Error('Hãy nhập tên công việc.');
-        ({ error: err } = await supabase.from('tasks').insert({ user_id: user.id, title: text.trim(), due_at: partsToIso(date, '') }));
+        ({ error: err } = await supabase.from('tasks').insert({ user_id: OWNER_ID, title: text.trim(), due_at: partsToIso(date, '') }));
         notifyTasksChanged();
       } else if (tab === 'tx') {
         const amt = Number(amount);
         if (!amt || amt <= 0) throw new Error('Số tiền phải lớn hơn 0.');
         ({ error: err } = await supabase.from('finance_transactions').insert({
-          user_id: user.id, kind, amount: Math.round(amt), title: text.trim() || (kind === 'income' ? 'Thu nhập' : 'Chi tiêu'),
+          user_id: OWNER_ID, kind, amount: Math.round(amt), title: text.trim() || (kind === 'income' ? 'Thu nhập' : 'Chi tiêu'),
           transaction_date: date, category_id: catId || null,
         }));
       } else {
@@ -64,7 +63,7 @@ export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void
         const row = (existing || [])[0] as HealthLog | undefined;
         ({ error: err } = row
           ? await supabase.from('health_logs').update({ pushups: (row.pushups || 0) + n }).eq('id', row.id)
-          : await supabase.from('health_logs').insert({ user_id: user.id, log_date: today, pushups: n }));
+          : await supabase.from('health_logs').insert({ user_id: OWNER_ID, log_date: today, pushups: n }));
       }
       if (err) throw err;
       toast('Đã lưu. Mở module tương ứng để xem.');

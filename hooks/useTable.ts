@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/components/providers/AuthProvider';
+import { OWNER_ID } from '@/lib/owner';
 import { friendlyError } from '@/lib/utils';
 
 export type TableName =
@@ -22,11 +22,9 @@ interface Options {
 
 /**
  * Đọc / thêm / sửa / xóa dữ liệu THẬT trên Supabase.
- * RLS ở máy chủ đảm bảo mỗi tài khoản chỉ thấy dữ liệu của chính mình;
- * user_id được gắn tự động khi thêm mới.
+ * Không có đăng nhập: dữ liệu dùng chung cho mọi người truy cập web.
  */
 export function useTable<T extends { id: string }>(table: TableName, opts: Options = {}) {
-  const { user } = useAuth();
   const [rows, setRows] = useState<T[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +33,7 @@ export function useTable<T extends { id: string }>(table: TableName, opts: Optio
   const enabled = opts.enabled !== false;
 
   const reload = useCallback(async () => {
-    if (!supabase || !user) return;
+    if (!supabase) return;
     setLoading(true);
     const o = optsRef.current;
     let q = supabase.from(table).select('*');
@@ -49,7 +47,7 @@ export function useTable<T extends { id: string }>(table: TableName, opts: Optio
       setRows((data || []) as T[]);
     }
     setLoading(false);
-  }, [table, user]);
+  }, [table]);
 
   useEffect(() => {
     if (enabled) reload();
@@ -65,34 +63,34 @@ export function useTable<T extends { id: string }>(table: TableName, opts: Optio
 
   const add = useCallback(
     async (values: Partial<T> & Record<string, unknown>): Promise<T> => {
-      if (!supabase || !user) throw new Error('Chưa đăng nhập.');
-      const { data, error: err } = await supabase.from(table).insert({ ...values, user_id: user.id }).select('*').single();
+      if (!supabase) throw new Error('Chưa cấu hình Supabase.');
+      const { data, error: err } = await supabase.from(table).insert({ ...values, user_id: OWNER_ID }).select('*').single();
       if (err) throw new Error(friendlyError(err));
       setRows((r) => [data as T, ...r]);
       return data as T;
     },
-    [table, user]
+    [table]
   );
 
   const update = useCallback(
     async (id: string, patch: Partial<T> & Record<string, unknown>): Promise<T> => {
-      if (!supabase || !user) throw new Error('Chưa đăng nhập.');
+      if (!supabase) throw new Error('Chưa cấu hình Supabase.');
       const { data, error: err } = await supabase.from(table).update(patch as never).eq("id", id).select('*').single();
       if (err) throw new Error(friendlyError(err));
       setRows((r) => r.map((x) => (x.id === id ? (data as T) : x)));
       return data as T;
     },
-    [table, user]
+    [table]
   );
 
   const remove = useCallback(
     async (id: string) => {
-      if (!supabase || !user) throw new Error('Chưa đăng nhập.');
+      if (!supabase) throw new Error('Chưa cấu hình Supabase.');
       const { error: err } = await supabase.from(table).delete().eq('id', id);
       if (err) throw new Error(friendlyError(err));
       setRows((r) => r.filter((x) => x.id !== id));
     },
-    [table, user]
+    [table]
   );
 
   return { rows, loading, error, reload, add, update, remove, setRows };

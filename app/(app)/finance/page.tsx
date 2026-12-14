@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Download, Pencil, Plus, Repeat, Tags, Trash2, Wallet } from 'lucide-react';
 import { useTable } from '@/hooks/useTable';
 import { useAction } from '@/hooks/useAction';
-import { useAuth } from '@/components/providers/AuthProvider';
+import { OWNER_ID } from '@/lib/owner';
 import { useUi } from '@/components/providers/UiProvider';
 import { supabase } from '@/lib/supabase';
 import { Modal } from '@/components/ui/Modal';
@@ -36,7 +36,6 @@ export default function FinancePage() {
   const txs = useTable<FinanceTx>('finance_transactions', { filter: (q) => q.gte('transaction_date', from).lte('transaction_date', to), order: { column: 'transaction_date' }, key: `${from}|${to}` });
   const fixedT = useTable<FixedCost>('fixed_costs', { order: { column: 'day_of_month', ascending: true } });
   const catsT = useTable<FinanceCategory>('finance_categories', { order: { column: 'name', ascending: true } });
-  const { user } = useAuth();
   const { confirm, toast } = useUi();
   const { busy, run } = useAction();
 
@@ -162,8 +161,8 @@ export default function FinancePage() {
   /* ---------- Danh mục ---------- */
   const seedCategories = () =>
     run(async () => {
-      if (!supabase || !user) throw new Error('Chưa đăng nhập.');
-      const { error } = await supabase.from('finance_categories').insert(DEFAULT_CATEGORIES.map((c) => ({ ...c, user_id: user.id })));
+      if (!supabase) throw new Error('Chưa cấu hình Supabase.');
+      const { error } = await supabase.from('finance_categories').insert(DEFAULT_CATEGORIES.map((c) => ({ ...c, user_id: OWNER_ID })));
       if (error) throw new Error(friendlyError(error));
       await catsT.reload();
     }, 'Đã tạo danh mục mặc định.');

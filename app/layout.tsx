@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import LandscapeBackground from '@/components/layout/LandscapeBackground';
-import { AuthProvider } from '@/components/providers/AuthProvider';
+import { ProfileProvider } from '@/components/providers/ProfileProvider';
 import { UiProvider } from '@/components/providers/UiProvider';
 
 const serifFont = Cormorant_Garamond({ subsets: ['latin', 'vietnamese'], weight: ['500', '600', '700'], variable: '--font-serif', display: 'swap' });
@@ -27,11 +27,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="vi" className={`${serifFont.variable} ${sansFont.variable}`} data-motion="on" data-scenery="on" data-fontsize="md">
       <body className="min-h-screen bg-ivory font-sans text-wood antialiased">
         <LandscapeBackground />
-        <AuthProvider>
+        <ProfileProvider>
           <UiProvider>
             <div className="relative z-10 min-h-screen">{children}</div>
           </UiProvider>
-        </AuthProvider>
+        </ProfileProvider>
       </body>
     </html>
   );
