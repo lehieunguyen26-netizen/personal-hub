@@ -1,43 +1,182 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 :root {
-  --bg-ivory: #F5F0E6;
-  --bg-parchment: #E8D9B8;
-  --accent-mountain: #829A91;
-  --accent-jade: #B8CCC2;
-  --ink-wood: #55483a;
-  --border-gold: #C6A66B;
+  --ivory: #F5F0E6;
+  --parchment: #E8D9B8;
+  --mountain: #829A91;
+  --jade: #B8CCC2;
+  --wood: #78634B;
+  --gold: #C6A66B;
 }
-* { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; min-height: 100%; background: #e9e2d6; color: var(--ink-wood); overflow-x: hidden; }
-body { background: transparent; }
-.font-ancient-serif { font-family: var(--font-serif), 'Noto Serif SC', Georgia, serif; }
-.font-ancient-sans { font-family: var(--font-sans), system-ui, -apple-system, sans-serif; }
-.ancient-landscape { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #e9e2d6; }
-.landscape-art { position: absolute; inset: -1.5%; background-image: url('/son-thuy-panorama.png'); background-position: center center; background-size: cover; background-repeat: no-repeat; transform: scale(1.015); animation: landscapeBreath 42s ease-in-out infinite alternate; }
-.landscape-atmosphere { position: absolute; inset: 0; background: linear-gradient(90deg,rgba(246,241,231,.26),rgba(246,241,231,.12) 35%,rgba(246,241,231,.02) 75%),linear-gradient(180deg,rgba(255,250,241,.12),transparent 42%,rgba(43,58,53,.08)); }
-.landscape-vignette { position: absolute; inset: 0; box-shadow: inset 0 0 90px rgba(67,57,45,.13); }
-.landscape-mist { position: absolute; left: -22%; width: 145%; height: 15vh; border-radius: 50%; filter: blur(30px); background: rgba(255,255,255,.28); mix-blend-mode: screen; }
-.landscape-mist-one { top: 39%; animation: mistTravel 34s ease-in-out infinite alternate; }
-.landscape-mist-two { top: 61%; opacity: .56; height: 18vh; animation: mistTravel 46s ease-in-out infinite alternate-reverse; }
-.landscape-mist-three { top: 78%; opacity: .3; height: 12vh; animation: mistTravel 54s ease-in-out infinite alternate; }
-.landscape-birds { position: absolute; display: flex; gap: 24px; color: rgba(54,64,60,.62); font-family: Georgia,serif; font-size: 30px; text-shadow: 0 1px 3px rgba(255,255,255,.5); white-space: nowrap; }
-.landscape-birds span:nth-child(even) { transform: translateY(10px) scale(.78); }
-.birds-a { top: 13%; left: -18%; animation: birdsCross 48s linear infinite; }
-.birds-b { top: 23%; left: -15%; opacity: .52; font-size: 21px; animation: birdsCross 62s linear infinite reverse; }
-@keyframes mistTravel { from { transform: translateX(-3%) translateY(0); } to { transform: translateX(4%) translateY(-13px); } }
-@keyframes birdsCross { from { transform: translateX(0) translateY(0); } 50% { transform: translateX(68vw) translateY(-13px); } to { transform: translateX(140vw) translateY(3px); } }
-@keyframes landscapeBreath { from { transform: scale(1.015) translate3d(0,0,0); } to { transform: scale(1.07) translate3d(-.6%,.2%,0); } }
-.ancient-card { background: rgba(250,247,240,.79); backdrop-filter: blur(13px); -webkit-backdrop-filter: blur(13px); border: 1px solid rgba(255,255,255,.72); border-radius: 17px; box-shadow: 0 12px 32px rgba(67,57,45,.12), inset 0 1px rgba(255,255,255,.72); transition: transform 240ms ease, box-shadow 240ms ease, border-color 240ms ease; }
-.ancient-card:hover { transform: translateY(-2px); border-color: rgba(198,166,107,.72); box-shadow: 0 16px 36px rgba(67,57,45,.16), inset 0 1px rgba(255,255,255,.8); }
-.ancient-sidebar { background: rgba(246,242,234,.94); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-right: 1px solid rgba(198,166,107,.4); box-shadow: 8px 0 30px rgba(63,54,44,.06); }
-.ancient-page-enter { animation: inkFadeIn 360ms ease-out; }
-@keyframes inkFadeIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
-/* Dashboard composition inspired by the supplied reference */
-.overview-hero { background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; padding: 18px 8px 8px !important; }
-.overview-hero h2 { font-size: clamp(2.3rem,4vw,3.4rem) !important; color: #3e352d !important; text-shadow: 0 1px 10px rgba(255,255,255,.45); }
-.overview-hero p { text-shadow: 0 1px 8px rgba(255,255,255,.6); }
-.overview-stat { background: rgba(250,247,240,.76); }
-.overview-lower-card { min-height: 250px; }
-@media (min-width: 1024px) { .ancient-sidebar { width: 206px !important; min-height: 100vh; position: sticky; top: 0; height: 100vh; } }
-@media (max-width: 767px) { .landscape-art { background-position: 58% center; } .landscape-birds { font-size: 20px; } }
-@media (prefers-reduced-motion: reduce) { .landscape-art,.landscape-mist,.landscape-birds { animation: none !important; } *,*::before,*::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
-.journey-art { background-image: linear-gradient(90deg,rgba(245,240,230,.04),rgba(245,240,230,.05)),url('/son-thuy-panorama.png'); background-size: cover; background-position: 18% 72%; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--ivory);
+  color: var(--wood);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body { font-family: var(--font-sans), system-ui, sans-serif; }
+
+::selection { background: rgba(130, 154, 145, 0.35); }
+
+* { scrollbar-width: thin; scrollbar-color: rgba(198,166,107,.6) transparent; }
+
+@layer components {
+  .glass {
+    background: rgba(245, 240, 230, 0.82);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(198, 166, 107, 0.45);
+  }
+  .card {
+    @apply glass rounded-2xl shadow-paper;
+    transition: border-color 220ms ease, box-shadow 220ms ease;
+  }
+  .card-hover:hover {
+    border-color: rgba(198, 166, 107, 0.9);
+    box-shadow: 0 16px 34px -14px rgba(120, 99, 75, 0.34);
+  }
+  .field {
+    @apply w-full rounded-xl border border-gold/60 bg-ivory px-3 py-2 text-sm text-wood placeholder:text-wood/45
+           outline-none transition focus:border-mountain focus:ring-2 focus:ring-mountain/25 disabled:opacity-60;
+  }
+  .label { @apply mb-1 block text-xs font-semibold text-wood/80; }
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mountain/50 disabled:cursor-not-allowed disabled:opacity-55;
+  }
+  .btn-primary { @apply btn bg-mountain text-ivory hover:bg-mountain-dark; }
+  .btn-soft { @apply btn border border-gold/60 bg-parchment text-wood hover:bg-parchment/70; }
+  .btn-ghost { @apply btn text-wood hover:bg-parchment/60; }
+  .btn-danger { @apply btn bg-cinnabar text-ivory hover:opacity-90; }
+  .btn-sm { @apply px-3 py-1.5 text-xs; }
+  .icon-btn {
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-lg text-wood/60 transition hover:bg-parchment/70 hover:text-wood
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mountain/50;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition;
+  }
+  .chip-on { @apply border-mountain bg-mountain text-ivory; }
+  .chip-off { @apply border-gold/50 bg-ivory/80 text-wood hover:bg-parchment/70; }
+  .badge { @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold; }
+  .heading-serif { @apply font-serif font-bold text-wood; }
+}
+
+/* Chuyển động nhẹ nhàng của cảnh nền */
+@keyframes mistDrift { 0% { transform: translateX(-5%); } 50% { transform: translateX(5%); } 100% { transform: translateX(-5%); } }
+@keyframes birdFly { from { transform: translateX(-12vw); } to { transform: translateX(112vw); } }
+@keyframes wing { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(.55); } }
+@keyframes sunGlow { 0%,100% { opacity: .75; } 50% { opacity: 1; } }
+@keyframes inkFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes waterfall { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -24; } }
+
+.mist-a { animation: mistDrift 48s ease-in-out infinite; }
+.mist-b { animation: mistDrift 64s ease-in-out infinite reverse; }
+.bird { animation: birdFly var(--dur, 60s) linear infinite; animation-delay: var(--delay, 0s); will-change: transform; }
+.bird svg { animation: wing 1.4s ease-in-out infinite; transform-origin: center; }
+.sun-glow { animation: sunGlow 9s ease-in-out infinite; }
+.fall { animation: waterfall 1.6s linear infinite; }
+.page-enter { animation: inkFadeIn 300ms ease-out; }
+
+html[data-motion='off'] .mist-a, html[data-motion='off'] .mist-b, html[data-motion='off'] .bird,
+html[data-motion='off'] .bird svg, html[data-motion='off'] .sun-glow, html[data-motion='off'] .fall,
+html[data-motion='off'] .page-enter { animation: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mist-a, .mist-b, .bird, .bird svg, .sun-glow, .fall, .page-enter { animation: none !important; }
+}
+
+html[data-fontsize='lg'] { font-size: 17.5px; }
+html[data-fontsize='sm'] { font-size: 15px; }
+
+@media print {
+  .no-print { display: none !important; }
+}
+
+html[data-scenery='off'] .scenery { display: none; }
+html[data-scenery='off'] body { background: var(--ivory); }
+
+/* ===== Chuyển động bổ sung cho tranh sơn thủy ===== */
+@keyframes cloudDrift { from { transform: translateX(-300px); } to { transform: translateX(1900px); } }
+@keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes pineSway { 0%,100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+@keyframes rippleMove { 0%,100% { transform: translateX(-8px); opacity: .25; } 50% { transform: translateX(8px); opacity: .9; } }
+@keyframes boatDrift { 0% { transform: translateX(0); } 50% { transform: translateX(420px); } 100% { transform: translateX(0); } }
+@keyframes boatBob { 0%,100% { transform: translateY(0) rotate(-1.2deg); } 50% { transform: translateY(3px) rotate(1.2deg); } }
+@keyframes puff { 0%,100% { transform: scale(.85); opacity: .35; } 50% { transform: scale(1.25); opacity: .85; } }
+@keyframes raysTurn { to { transform: rotate(360deg); } }
+@keyframes petalFall {
+  0% { transform: translate3d(0,-5vh,0) rotate(0deg); opacity: 0; }
+  8% { opacity: .9; }
+  50% { transform: translate3d(60px,50vh,0) rotate(180deg); }
+  100% { transform: translate3d(-30px,105vh,0) rotate(360deg); opacity: 0; }
+}
+
+.cloud-a { animation: cloudDrift 140s linear infinite; }
+.cloud-b { animation: cloudDrift 190s linear infinite; animation-delay: -70s; }
+.cloud-c { animation: cloudDrift 160s linear infinite; animation-delay: -120s; }
+.float-far { animation: floatY 18s ease-in-out infinite; }
+.float-mid { animation: floatY 14s ease-in-out infinite reverse; }
+.pine-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: pineSway 5.5s ease-in-out infinite; }
+.ripple { animation: rippleMove 5s ease-in-out infinite; }
+.ripple.r2 { animation-delay: -1.2s; } .ripple.r3 { animation-delay: -2.4s; }
+.ripple.r4 { animation-delay: -3.1s; } .ripple.r5 { animation-delay: -0.6s; }
+.boat-drift { animation: boatDrift 90s ease-in-out infinite; }
+.boat-bob { animation: boatBob 4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.puff { transform-box: fill-box; transform-origin: 50% 50%; animation: puff 3.6s ease-in-out infinite; }
+.puff2 { animation-delay: -1.2s; } .puff3 { animation-delay: -2.4s; }
+.sun-rays { transform-box: fill-box; transform-origin: 50% 50%; animation: raysTurn 240s linear infinite; }
+.petal { animation: petalFall var(--dur, 25s) linear infinite; animation-delay: var(--delay, 0s); will-change: transform; }
+
+html[data-motion='off'] .cloud-a, html[data-motion='off'] .cloud-b, html[data-motion='off'] .cloud-c,
+html[data-motion='off'] .float-far, html[data-motion='off'] .float-mid, html[data-motion='off'] .pine-sway,
+html[data-motion='off'] .ripple, html[data-motion='off'] .boat-drift, html[data-motion='off'] .boat-bob,
+html[data-motion='off'] .puff, html[data-motion='off'] .sun-rays, html[data-motion='off'] .petal { animation: none !important; }
+html[data-motion='off'] .petal { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud-a, .cloud-b, .cloud-c, .float-far, .float-mid, .pine-sway, .ripple, .boat-drift, .boat-bob, .puff, .sun-rays, .petal { animation: none !important; }
+  .petal { display: none; }
+}
+
+@keyframes birdGlide {
+  0% { transform: translateX(-140px) translateY(0px); }
+  50% { transform: translateX(60px) translateY(-8px); }
+  100% { transform: translateX(260px) translateY(2px); }
+}
+
+.bird-flock-1 {
+  animation: birdGlide 34s linear infinite;
+}
+
+.bird-flock-2 {
+  animation: birdGlide 42s linear infinite reverse;
+}
+
+@keyframes inkFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ancient-page-enter {
+  animation: inkFadeIn 280ms ease-out;
+}
+/* Chuyển động sơn thủy */
+.ancient-landscape{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,rgba(245,240,230,.72),rgba(232,217,184,.22) 55%,rgba(245,240,230,.35))}
+.landscape-sun{position:absolute;width:clamp(90px,12vw,170px);aspect-ratio:1;border-radius:50%;top:8%;right:17%;background:radial-gradient(circle,rgba(232,196,133,.48),rgba(232,196,133,.08) 68%,transparent 72%);animation:sunBreath 12s ease-in-out infinite}
+.landscape-ridges{position:absolute;inset:12% 0 0;width:100%;height:88%}
+.landscape-mist{position:absolute;left:-20%;width:140%;height:90px;border-radius:50%;filter:blur(28px);background:rgba(255,255,255,.38)}
+.landscape-mist-one{top:42%;animation:mistTravel 34s ease-in-out infinite alternate}.landscape-mist-two{top:62%;opacity:.65;animation:mistTravel 46s ease-in-out infinite alternate-reverse}
+.landscape-birds{position:absolute;color:rgba(91,111,101,.55);letter-spacing:8px;font-size:22px;white-space:nowrap}
+.birds-a{top:22%;left:-15%;animation:birdsCross 38s linear infinite}.birds-b{top:31%;left:-10%;font-size:16px;animation:birdsCross 52s linear infinite reverse}
+.landscape-foreground{position:absolute;bottom:-45px;left:-5%;width:110%;height:120px;border-radius:50% 50% 0 0;background:linear-gradient(180deg,rgba(130,154,145,.07),rgba(130,154,145,.14));filter:blur(14px)}
+@keyframes mistTravel{from{transform:translateX(-4%) translateY(0)}to{transform:translateX(4%) translateY(-12px)}}
+@keyframes birdsCross{from{transform:translateX(0) translateY(0)}50%{transform:translateX(65vw) translateY(-13px)}to{transform:translateX(130vw) translateY(4px)}}
+@keyframes sunBreath{0%,100%{transform:scale(.96);opacity:.75}50%{transform:scale(1.06);opacity:1}}
+@media(prefers-reduced-motion:reduce){.landscape-mist,.landscape-birds,.landscape-sun,.mist-drift-slow,.bird-flock-1,.bird-flock-2{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
